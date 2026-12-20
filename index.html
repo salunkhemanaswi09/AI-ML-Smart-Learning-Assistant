@@ -1,0 +1,474 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI & ML Smart Learning Assistant</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#eef2ff;
+ color:#172554;
+}
+header{
+ background:#312e81;
+ color:white;
+ padding:18px;
+ text-align:center;
+}
+header h2{margin:0 0 8px}
+nav{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:8px;
+ background:#4338ca;
+ padding:10px;
+}
+button{
+ border:0;
+ border-radius:8px;
+ padding:11px 14px;
+ background:#4f46e5;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+nav button{background:#6366f1}
+button:active{transform:scale(.97)}
+main{padding:15px;max-width:850px;margin:auto}
+section{display:none}
+section.active{display:block}
+.card,.answer{
+ background:white;
+ padding:15px;
+ margin:12px 0;
+ border-radius:12px;
+ box-shadow:0 2px 8px #0001;
+}
+h2{color:#3730a3}
+.answer p{line-height:1.5}
+input{
+ width:100%;
+ padding:12px;
+ border:1px solid #a5b4fc;
+ border-radius:8px;
+ margin:8px 0;
+ font-size:16px;
+}
+.option{
+ display:block;
+ background:#e0e7ff;
+ color:#172554;
+ text-align:left;
+ width:100%;
+ margin:7px 0;
+}
+#chatBox{
+ background:white;
+ padding:12px;
+ border-radius:10px;
+ min-height:160px;
+ max-height:350px;
+ overflow:auto;
+}
+footer{
+ text-align:center;
+ padding:15px;
+ color:#475569;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>AI & ML Smart Learning Assistant</h2>
+<p>Learn Artificial Intelligence and Machine Learning</p>
+</header>
+
+<nav>
+<button onclick="showSection('home')">Home</button>
+<button onclick="showSection('ai')">AI Learning</button>
+<button onclick="showSection('ml')">ML Learning</button>
+<button onclick="showSection('chat')">Chatbot</button>
+<button onclick="showSection('quiz')">Quiz</button>
+<button onclick="showSection('voice')">Voice</button>
+</nav>
+
+<main>
+
+<section id="home" class="active">
+<div class="card">
+<h2 id="welcome">Welcome to AI & ML Smart Guide!</h2>
+<p id="intro">Learn AI and Machine Learning in a simple way.</p>
+
+<label>Select Language:</label>
+<button onclick="setLanguage('en')">English</button>
+<button onclick="setLanguage('mr')">मराठी</button>
+</div>
+
+<div class="card">
+<h2>Features</h2>
+<p>1. AI Learning - 20 Questions and Answers</p>
+<p>2. ML Learning - 20 Questions and Answers</p>
+<p>3. AI Chatbot</p>
+<p>4. Quiz - 20 Questions</p>
+<p>5. Voice Assistant</p>
+</div>
+</section>
+
+<section id="ai">
+<h2>Artificial Intelligence - AI</h2>
+<div id="aiContent"></div>
+</section>
+
+<section id="ml">
+<h2>Machine Learning - ML</h2>
+<div id="mlContent"></div>
+</section>
+
+<section id="chat">
+<h2>AI Smart Chatbot</h2>
+<div class="card">
+<div id="chatBox">
+<p><b>Bot:</b> Hello! Ask me about AI or ML.</p>
+</div>
+<input id="question" placeholder="Type your question here">
+<button onclick="sendMessage()">Send</button>
+<button onclick="startVoice()">🎤 Speak</button>
+</div>
+</section>
+
+<section id="quiz">
+<h2>AI & ML Smart Quiz</h2>
+<div class="card">
+<div id="quizArea"></div>
+<button onclick="nextQuestion()">Next Question</button>
+<p id="score"></p>
+</div>
+</section>
+
+<section id="voice">
+<h2>Voice Assistant</h2>
+<div class="card">
+<p>Click the button and speak your question.</p>
+<button onclick="startVoice()">🎤 Start Voice Input</button>
+<button onclick="speakText('Welcome to AI and ML Smart Learning Assistant')">🔊 Speak Welcome Message</button>
+<p id="voiceResult">Your voice text will appear here.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+AI & ML Smart Learning Assistant
+</footer>
+
+<script>
+
+let language="en";
+
+const aiQuestions=[
+["What is AI?","AI means Artificial Intelligence. It helps computers perform tasks that usually need human intelligence."],
+["Who invented AI?","John McCarthy is known as the father of Artificial Intelligence."],
+["When was AI introduced?","The term Artificial Intelligence was introduced in 1956."],
+["What is an AI system?","An AI system is a computer system that performs intelligent tasks."],
+["Give one example of AI.","ChatGPT is an example of AI."],
+["Where is AI used?","AI is used in education, healthcare, banking and transport."],
+["What is a chatbot?","A chatbot is a computer program that communicates with users."],
+["What is a virtual assistant?","A virtual assistant helps users through voice or text."],
+["What is robotics?","Robotics is a field related to designing and using robots."],
+["What is NLP?","NLP means Natural Language Processing."],
+["What is computer vision?","Computer vision helps computers understand images and videos."],
+["What is speech recognition?","It converts spoken words into text."],
+["What is automation?","Automation means performing tasks with less human effort."],
+["What is an AI application?","An AI application is software that uses artificial intelligence."],
+["What is a smart device?","A smart device can perform tasks using technology and software."],
+["What is data?","Data is information used by computer systems."],
+["What is an AI model?","An AI model is a system trained to perform a task."],
+["What is deep learning?","Deep learning is a type of machine learning using neural networks."],
+["What is an AI robot?","An AI robot uses intelligent technology to perform tasks."],
+["What is the future of AI?","AI may help improve many fields such as education, science and healthcare."]
+];
+
+const mlQuestions=[
+["What is Machine Learning?","Machine Learning allows computers to learn patterns from data."],
+["What is the full form of ML?","ML stands for Machine Learning."],
+["Who is associated with the term Machine Learning?","Arthur Samuel helped popularize the term Machine Learning."],
+["What is data in ML?","Data is information used to train and test models."],
+["What is a dataset?","A dataset is a collection of related data."],
+["What is training data?","Training data is used to teach a machine learning model."],
+["What is testing data?","Testing data is used to evaluate a model."],
+["What is supervised learning?","It learns from labelled examples."],
+["What is unsupervised learning?","It finds patterns in data without labelled answers."],
+["What is reinforcement learning?","It learns through rewards and penalties."],
+["What is a model?","A model is a system that learns patterns from data."],
+["What is prediction?","Prediction means estimating an output using a model."],
+["What is classification?","Classification puts data into categories."],
+["What is regression?","Regression predicts numerical values."],
+["What is an algorithm?","An algorithm is a set of steps to solve a problem."],
+["What is accuracy?","Accuracy measures how often predictions are correct."],
+["What is a feature?","A feature is an input property used by a model."],
+["What is a label?","A label is the correct output associated with training data."],
+["What is deep learning?","Deep learning uses multi-layer neural networks."],
+["Give an example of ML.","Email spam detection is an example of Machine Learning."]
+];
+
+function showSection(id){
+ document.querySelectorAll("main section").forEach(s=>{
+  s.classList.remove("active");
+ });
+ document.getElementById(id).classList.add("active");
+ if(id==="ai") renderLearning("ai");
+ if(id==="ml") renderLearning("ml");
+ if(id==="quiz" && !quizStarted) renderQuiz();
+ window.scrollTo(0,0);
+}
+
+function setLanguage(lang){
+ language=lang;
+ if(lang==="mr"){
+  document.getElementById("welcome").innerText="AI आणि ML Smart Guide मध्ये स्वागत!";
+  document.getElementById("intro").innerText="Artificial Intelligence आणि Machine Learning सोप्या पद्धतीने शिका.";
+ }else{
+  document.getElementById("welcome").innerText="Welcome to AI & ML Smart Guide!";
+  document.getElementById("intro").innerText="Learn AI and Machine Learning in a simple way.";
+ }
+ renderLearning("ai");
+ renderLearning("ml");
+}
+
+function renderLearning(type){
+ const data=type==="ai"?aiQuestions:mlQuestions;
+ const target=document.getElementById(type+"Content");
+ target.innerHTML="";
+ data.forEach((item,index)=>{
+  let q=language==="mr"
+   ? (type==="ai"?"AI प्रश्न ":"ML प्रश्न ")+(index+1)
+   : "Question "+(index+1)+": "+item[0];
+
+  let a=item[1];
+  if(language==="mr"){
+   a=marathiAnswers[type][index];
+  }
+  const div=document.createElement("div");
+  div.className="answer";
+  const b=document.createElement("b");
+  b.textContent=q;
+  const p=document.createElement("p");
+  p.textContent=a;
+  div.appendChild(b);
+  div.appendChild(p);
+  target.appendChild(div);
+ });
+}
+
+const marathiAnswers={
+ai:[
+"AI म्हणजे कृत्रिम बुद्धिमत्ता. यामुळे संगणक माणसांसारखी काही बुद्धिमान कामे करू शकतो.",
+"John McCarthy यांना Artificial Intelligence चे जनक म्हटले जाते.",
+"Artificial Intelligence हा शब्द 1956 मध्ये वापरला गेला.",
+"AI System म्हणजे बुद्धिमान कामे करणारी संगणक प्रणाली.",
+"ChatGPT हे AI चे एक उदाहरण आहे.",
+"AI चा वापर शिक्षण, आरोग्य, बँकिंग आणि वाहतूक क्षेत्रात होतो.",
+"Chatbot हा वापरकर्त्यांशी संवाद साधणारा संगणक प्रोग्राम आहे.",
+"Virtual Assistant आवाज किंवा मजकुराद्वारे मदत करतो.",
+"Robotics म्हणजे रोबोट तयार करणे आणि वापरण्याशी संबंधित क्षेत्र.",
+"NLP म्हणजे Natural Language Processing.",
+"Computer Vision संगणकाला चित्रे आणि व्हिडिओ समजण्यास मदत करते.",
+"Speech Recognition बोललेले शब्द मजकुरात बदलते.",
+"Automation म्हणजे कमी मानवी प्रयत्नांत कामे करणे.",
+"AI Application म्हणजे AI वापरणारे सॉफ्टवेअर.",
+"Smart Device तंत्रज्ञानाच्या मदतीने काम करते.",
+"Data म्हणजे संगणक वापरत असलेली माहिती.",
+"AI Model म्हणजे विशिष्ट काम करण्यासाठी तयार केलेली प्रणाली.",
+"Deep Learning हा Machine Learning चा एक प्रकार आहे.",
+"AI Robot बुद्धिमान तंत्रज्ञान वापरून काम करतो.",
+"AI भविष्यात शिक्षण, विज्ञान आणि आरोग्य क्षेत्रात मदत करू शकते."
+],
+ml:[
+"Machine Learning मुळे संगणक डेटामधील पॅटर्न शिकतो.",
+"ML चे पूर्ण रूप Machine Learning आहे.",
+"Arthur Samuel यांनी Machine Learning ही संकल्पना लोकप्रिय केली.",
+"Data म्हणजे मॉडेल शिकवण्यासाठी आणि तपासण्यासाठी वापरली जाणारी माहिती.",
+"Dataset म्हणजे संबंधित माहितीचा संग्रह.",
+"Training Data चा वापर मॉडेलला शिकवण्यासाठी होतो.",
+"Testing Data चा वापर मॉडेलची तपासणी करण्यासाठी होतो.",
+"Supervised Learning मध्ये लेबल असलेल्या उदाहरणांमधून शिकले जाते.",
+"Unsupervised Learning मध्ये लेबल नसलेल्या डेटामधील पॅटर्न शोधले जातात.",
+"Reinforcement Learning मध्ये बक्षीस आणि दंड यांच्या मदतीने शिकले जाते.",
+"Model म्हणजे डेटामधील पॅटर्न शिकणारी प्रणाली.",
+"Prediction म्हणजे मॉडेलच्या मदतीने अंदाज लावणे.",
+"Classification मध्ये माहिती वेगवेगळ्या गटांत विभागली जाते.",
+"Regression मध्ये संख्यात्मक मूल्यांचा अंदाज लावला जातो.",
+"Algorithm म्हणजे समस्या सोडवण्यासाठीच्या पायऱ्या.",
+"Accuracy म्हणजे अंदाज किती वेळा बरोबर येतो याचे मोजमाप.",
+"Feature म्हणजे मॉडेलसाठी वापरले जाणारे इनपुट वैशिष्ट्य.",
+"Label म्हणजे डेटाशी संबंधित योग्य उत्तर.",
+"Deep Learning मध्ये अनेक स्तर असलेले Neural Networks वापरले जातात.",
+"Email मधील Spam ओळखणे हे ML चे उदाहरण आहे."
+]
+};
+
+function sendMessage(){
+ const input=document.getElementById("question");
+ const q=input.value.trim();
+ if(!q)return;
+ const box=document.getElementById("chatBox");
+ const user=document.createElement("p");
+ user.innerHTML="<b>You:</b> ";
+ user.appendChild(document.createTextNode(q));
+ box.appendChild(user);
+
+ let answer="Please ask me about Artificial Intelligence, Machine Learning, chatbot, data or robotics.";
+ const lower=q.toLowerCase();
+
+ if(lower.includes("hello")||lower.includes("hi")||lower.includes("namaskar")){
+  answer="Hello! Welcome to AI & ML Smart Guide.";
+ }else if(lower.includes("ai")||lower.includes("artificial intelligence")){
+  answer=aiQuestions[0][1];
+ }else if(lower.includes("ml")||lower.includes("machine learning")){
+  answer=mlQuestions[0][1];
+ }else if(lower.includes("chatbot")){
+  answer="A chatbot is a computer program that communicates with users.";
+ }else if(lower.includes("robot")){
+  answer="Robotics is related to designing and using robots.";
+ }else if(lower.includes("data")){
+  answer="Data is information used by computer systems.";
+ }else if(lower.includes("chatgpt")){
+  answer="ChatGPT is an AI chatbot that can answer questions and help with learning.";
+ }else if(lower.includes("thank")){
+  answer="You are welcome! Keep learning.";
+ }
+
+ const bot=document.createElement("p");
+ bot.innerHTML="<b>Bot:</b> ";
+ bot.appendChild(document.createTextNode(answer));
+ box.appendChild(bot);
+ input.value="";
+ box.scrollTop=box.scrollHeight;
+}
+
+const quizData=[
+["What does AI stand for?",["Artificial Intelligence","Automatic Internet","Advanced Information"],0],
+["What does ML stand for?",["Machine Learning","Manual Language","Machine Link"],0],
+["Who is known as the father of AI?",["John McCarthy","Bill Gates","Charles Babbage"],0],
+["Which is an example of AI?",["ChatGPT","Calculator","Keyboard"],0],
+["Where is AI used?",["Healthcare","Education","Both"],2],
+["What is a chatbot?",["A talking program","A printer","A keyboard"],0],
+["What is NLP?",["Natural Language Processing","New Learning Program","Network Link Process"],0],
+["What is a dataset?",["Collection of data","A computer","A website"],0],
+["What is training data?",["Data used to train a model","A game","A device"],0],
+["What is supervised learning?",["Learning with labelled data","Learning without data","No learning"],0],
+["What is unsupervised learning?",["Learning without labelled answers","Learning with labels","Manual typing"],0],
+["What is regression?",["Predicting numerical values","Making images","Sending email"],0],
+["What is classification?",["Grouping data into categories","Deleting data","Printing data"],0],
+["What is an algorithm?",["Steps to solve a problem","A monitor","A cable"],0],
+["What is accuracy?",["Correctness of predictions","Internet speed","Screen size"],0],
+["What is a feature?",["An input property","A computer mouse","A password"],0],
+["What is robotics?",["Field related to robots","A website","A database"],0],
+["What is computer vision?",["Understanding images","Writing emails","Playing music"],0],
+["What is deep learning?",["Learning using neural networks","A search engine","A keyboard"],0],
+["Which is an ML example?",["Spam detection","Switching on a light","Using a chair"],0]
+];
+
+let quizIndex=0;
+let quizScore=0;
+let quizStarted=false;
+let answered=false;
+
+function renderQuiz(){
+ quizStarted=true;
+ quizIndex=0;
+ quizScore=0;
+ showQuizQuestion();
+}
+
+function showQuizQuestion(){
+ answered=false;
+ const area=document.getElementById("quizArea");
+ if(quizIndex>=quizData.length){
+  area.innerHTML="<h3>Quiz Completed!</h3><p>Your Score: "+quizScore+" / 20</p>";
+  document.getElementById("score").innerText="Well done! Keep learning.";
+  quizStarted=false;
+  return;
+ }
+ const q=quizData[quizIndex];
+ area.innerHTML="";
+ const heading=document.createElement("h3");
+ heading.textContent="Question "+(quizIndex+1)+" of 20: "+q[0];
+ area.appendChild(heading);
+ q[1].forEach((option,i)=>{
+  const btn=document.createElement("button");
+  btn.className="option";
+  btn.textContent=option;
+  btn.onclick=()=>{
+   if(answered)return;
+   answered=true;
+   if(i===q[2]){
+    quizScore++;
+    btn.style.background="#86efac";
+   }else{
+    btn.style.background="#fca5a5";
+   }
+   document.getElementById("score").innerText="Score: "+quizScore;
+  };
+  area.appendChild(btn);
+ });
+}
+
+function nextQuestion(){
+ if(!quizStarted){
+  renderQuiz();
+  return;
+ }
+ if(!answered){
+  alert("Please select an answer first.");
+  return;
+ }
+ quizIndex++;
+ showQuizQuestion();
+}
+
+function speakText(text){
+ if("speechSynthesis" in window){
+  const speech=new SpeechSynthesisUtterance(text);
+  speech.lang=language==="mr"?"mr-IN":"en-US";
+  window.speechSynthesis.speak(speech);
+ }else{
+  alert("Speech is not supported in this browser.");
+ }
+}
+
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  alert("Voice input is not supported in this browser. Try Chrome.");
+  return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang=language==="mr"?"mr-IN":"en-IN";
+ recognition.onresult=function(event){
+  const text=event.results[0][0].transcript;
+  document.getElementById("voiceResult").innerText=text;
+  document.getElementById("question").value=text;
+  showSection("chat");
+  sendMessage();
+ };
+ recognition.onerror=function(){
+  document.getElementById("voiceResult").innerText="Voice input could not be recognized. Please try again.";
+ };
+ recognition.start();
+}
+
+renderLearning("ai");
+renderLearning("ml");
+
+</script>
+</body>
+</html>
